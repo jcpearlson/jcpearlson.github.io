@@ -1,6 +1,5 @@
 ---
 pagetitle: "Priors | Josh Pearlson"
-subtitle: "Updating beliefs on markets and machines."
 listing:
   contents: posts
   sort: "date desc"
