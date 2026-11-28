@@ -1,5 +1,4 @@
 ---
-title: "Priors"
 pagetitle: "Priors | Josh Pearlson"
 subtitle: "Updating beliefs on markets and machines."
 listing:
@@ -16,10 +15,7 @@ include-after-body: ../javaScript/archives.html
 
 ```{=html}
 <section class="newsletter" aria-labelledby="archive-newsletter">
-  <div>
-    <h2 id="archive-newsletter">New ideas, occasionally.</h2>
-    <p>Get new articles in your inbox.</p>
-  </div>
+  <p id="archive-newsletter">Get new articles in your inbox.</p>
   <form action="https://buttondown.com/api/emails/embed-subscribe/jcp" method="post" target="_blank"
         class="newsletter-form" data-subscribe="subscribe-blog" data-subscribe-title="Newsletter Signup - Blog">
     <input type="email" name="email" placeholder="you@domain.com" aria-label="Email address" autocomplete="email" required />

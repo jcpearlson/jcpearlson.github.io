@@ -7,7 +7,7 @@ const topics = archive
 ```{=html}
 <% if (archive) { %>
 <div class="index-heading archive-toolbar">
-  <h2><span class="accent" aria-hidden="true">/</span> All writing</h2>
+  <h1><span class="accent" aria-hidden="true">/</span> All writing</h1>
   <% if (topics.length) { %>
   <div class="topic-filter" hidden>
     <label for="article-topic">Topic</label>

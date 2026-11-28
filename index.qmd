@@ -1,7 +1,6 @@
 ---
 title: "Josh Pearlson"
 pagetitle: "Josh Pearlson"
-subtitle: "Quant at BlackRock. I write about [markets & machines.]{.accent}"
 body-classes: site-home
 listing:
   - id: recent-writing

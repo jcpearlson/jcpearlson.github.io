@@ -160,7 +160,7 @@ a:hover { color: var(--t-ink); }
   padding: .75rem 0 .6rem;
   font: .8125rem/1.5 var(--t-mono);
 }
-.index-heading h2 {
+.index-heading :is(h1, h2) {
   margin: 0;
   padding: 0;
   border: 0;
@@ -259,13 +259,6 @@ a:hover { color: var(--t-ink); }
   padding-top: 1.25rem;
   border-top: 1px solid var(--t-line);
 }
-.newsletter h2 {
-  color: var(--t-ink);
-  font: 500 1rem/1.4 var(--t-mono);
-  margin: 0 0 .2rem;
-  padding: 0;
-  border: 0;
-}
 .newsletter p { color: var(--t-muted); margin: 0; }
 .newsletter-form {
   display: flex;
@@ -353,7 +346,6 @@ footer.footer :is(.nav-link, a):hover { color: var(--t-accent); }
   #quarto-header .navbar-nav { gap: 0 .9rem; }
   .home-index, .about-layout { grid-template-columns: minmax(0, 1fr); }
   .site-home .page-layout-full #title-block-header { padding-block: 2rem 1.45rem; }
-  .site-home .page-layout-full #title-block-header .subtitle { margin-top: .55rem; }
 }
 @media (max-width: 455px) {
   #quarto-header .navbar-container {
