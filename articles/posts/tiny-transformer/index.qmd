@@ -1,0 +1,152 @@
+---
+title: "How a Tiny Transformer Finds the Right Word"
+author: "Josh Pearlson"
+date: "2026-11-28"
+categories: ["Machine Learning", "LLM"]
+description: "Follow one next-token prediction from a single layer to a tiny transformer."
+toc: false
+css: lab.css
+resources:
+  - "weights.js"
+  - "inference.js"
+  - "demo.js"
+  - "train.py"
+---
+
+Ava has a red key. Ben has a blue key. After lunch, someone asks for the color of Ava’s key. You know the answer. What would it take for a language model to predict it?
+
+Switch **Ask for** from Ava to Ben and watch the probabilities. The panel uses short tokens like `Ava:red` for a clue and `Ava?` for the question. Each is one unit the model reads.
+
+```{=html}
+<section id="prediction-lab" class="key-lab" data-key-color-lab aria-labelledby="key-lab-title" hidden>
+  <h2 id="key-lab-title">Predict the key color</h2>
+  <form autocomplete="off">
+    <fieldset class="key-models">
+      <legend>Model</legend>
+      <div class="key-model-options">
+        <label><input type="radio" name="model" value="linear"> <span>Single layer</span></label>
+        <label><input type="radio" name="model" value="mlp"> <span>MLP</span></label>
+        <label><input type="radio" name="model" value="transformer" checked> <span>Transformer</span></label>
+      </div>
+    </fieldset>
+    <div class="key-selects">
+      <label>Ava’s key
+        <select name="ava">
+          <option value="red" selected>Red</option>
+          <option value="blue">Blue</option>
+          <option value="green">Green</option>
+        </select>
+      </label>
+      <label>Ben’s key
+        <select name="ben">
+          <option value="red">Red</option>
+          <option value="blue" selected>Blue</option>
+          <option value="green">Green</option>
+        </select>
+      </label>
+      <label>Ask for
+        <select name="person">
+          <option value="Ava" selected>Ava</option>
+          <option value="Ben">Ben</option>
+        </select>
+      </label>
+    </div>
+    <div class="key-checks">
+      <label><input type="checkbox" name="swap"> Swap clues</label>
+      <label><input type="checkbox" name="move"> Move clues after “After lunch”</label>
+    </div>
+  </form>
+
+  <div class="key-readout">
+    <div class="key-readout-heading">
+      <h3>Input tokens</h3>
+      <p class="key-attention-label">Attention from <span data-attention-from></span></p>
+    </div>
+    <ol class="key-tokens" aria-label="Input token sequence" data-tokens></ol>
+    <h3 data-probability-title>Next-token probabilities</h3>
+    <ul class="key-probabilities">
+      <li data-output="red"><span>red</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
+      <li data-output="blue"><span>blue</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
+      <li data-output="green"><span>green</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
+      <li data-output="."><span>period</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
+    </ul>
+  </div>
+
+  <div class="key-generation">
+    <p>Completion <strong data-completion>—</strong></p>
+    <div class="key-actions">
+      <button type="button" data-advance>Generate one token</button>
+      <button type="button" data-restart>Reset</button>
+    </div>
+  </div>
+  <p class="visually-hidden" role="status" data-status></p>
+</section>
+<noscript><p>The model controls and charts require JavaScript.</p></noscript>
+<script src="weights.js" defer></script>
+<script src="inference.js" defer></script>
+<script src="demo.js" defer></script>
+```
+
+## One layer adds scores
+
+Start with the structure of a **single-layer perceptron**. Each input token contributes a score for every possible output. The score depends on the token and its position. The model adds up the contributions, then uses **softmax** to turn the totals into probabilities.
+
+With the default clues, switching from Ava to Ben should move the prediction from red to blue. Give them the opposite colors and the same switch should move it from blue to red. The single layer applies the same adjustment in both cases because the question contributes its own score independently of the clues.
+
+[Try the single layer](#prediction-lab){data-key-model="linear"} with Ava’s key red and Ben’s blue. Change who you ask for and watch what happens to the bars.
+
+## A hidden layer combines clues
+
+A **multilayer perceptron** (MLP) adds a hidden layer before it scores the outputs. Its activation function, ReLU, clips negative values to zero. A hidden unit can learn to cross that threshold when it sees both `Ava?` and `Ava:red` in particular slots. That gives the model a signal for the combination.
+
+[Try the MLP](#prediction-lab){data-key-model="mlp"} and check **Move clues after “After lunch”**. It learned the puzzle in the original slots. With the clues in slots it never trained on, it got 11 of 36 answers right.
+
+## Attention looks up the clue
+
+At `Ben?`, the transformer makes a **query** vector. It compares that query with a **key** vector made from each token to decide how much weight to give it. It then blends the tokens’ **value** vectors using those weights.
+
+[Try the transformer](#prediction-lab){data-key-model="transformer"} and switch between Ava and Ben. The blue bars show which tokens get the most weight in that blend. Move the clues and watch the strongest bar follow the requested person.
+
+```{=html}
+<figure class="key-flow" aria-label="The path from tokens to next-token probabilities">
+  <div class="key-flow-step">Token vectors</div>
+  <span class="key-flow-arrow" aria-hidden="true"></span>
+  <div class="key-flow-block">
+    <span>Transformer block</span>
+    <div>
+      <div class="key-flow-step">Causal attention</div>
+      <span class="key-flow-arrow" aria-hidden="true"></span>
+      <div class="key-flow-step">MLP</div>
+    </div>
+  </div>
+  <span class="key-flow-arrow" aria-hidden="true"></span>
+  <div class="key-flow-step">Next-token probabilities</div>
+</figure>
+```
+
+Attention gathers information across positions, up to and including the current token. The MLP then transforms each position’s vector on its own. To predict what comes next, the model scores the possible outputs using the final position’s vector. [Vaswani et al., *Attention Is All You Need*, §§3.2–3.4](https://arxiv.org/html/1706.03762v7#S3.SS2)
+
+## Generate one token at a time
+
+In the [transformer panel](#prediction-lab){data-key-model="transformer"}, click **Generate one token**. The model picks its most likely color and adds it to the input. Now the attention bars come from that new token, and the model predicts a period. Click again to finish. A longer completion uses the same loop.
+
+::: {.key-method}
+```{=html}
+<details>
+<summary>Training setup and results</summary>
+```
+
+All three models trained on the same 36 prompts covering every combination of question name, three colors per key, and both clue orders. They learned to predict the answer and then a period. The moved layout kept the same tokens and put the clues in new slots. The transformer uses one attention head, one block, and no positional embeddings because clue order is irrelevant to this puzzle.
+
+| Model | Original slots | Moved clues |
+|---|---:|---:|
+| Single layer | 24 / 36 | 16 / 36 |
+| MLP | 36 / 36 | 11 / 36 |
+| Transformer | 36 / 36 | 36 / 36 |
+
+Scores count correct color predictions. The charts run inference on the trained weights each time you edit the prompt. [Training code](train.py) · [Browser inference](inference.js)
+
+```{=html}
+</details>
+```
+:::

@@ -2,6 +2,7 @@
   {
     "listing": "/articles/index.html",
     "items": [
+      "/articles/posts/tiny-transformer/index.html",
       "/articles/posts/jevons-paradox-ai/index.html",
       "/articles/posts/Double Descent/index.html",
       "/articles/posts/chart-crimes/index.html",
@@ -19,6 +20,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/articles/posts/tiny-transformer/index.html",
       "/articles/posts/jevons-paradox-ai/index.html",
       "/articles/posts/Double Descent/index.html",
       "/articles/posts/chart-crimes/index.html",
