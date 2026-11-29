@@ -1,118 +1,399 @@
 ---
-title: "How a Tiny Transformer Finds the Right Word"
+title: "How a Tiny Transformer Solves a Riddle"
 author: "Josh Pearlson"
 date: "2026-11-28"
 categories: ["Machine Learning", "LLM"]
-description: "Follow one next-token prediction from a single layer to a tiny transformer."
+description: "Three knocks, two clues, and one password. Try the riddle with a single layer, an MLP, and a tiny transformer."
 toc: false
-css: lab.css
+format:
+  html:
+    html-math-method: mathml
+css: lab-20261129.css
 resources:
   - "weights.js"
   - "inference.js"
   - "demo.js"
   - "train.py"
+  - "experiments.py"
+  - "experiment-results.json"
 ---
 
-Ava has a red key. Ben has a blue key. After lunch, someone asks for the color of Ava’s key. You know the answer. What would it take for a language model to predict it?
+The Fox knocks twice. The Raven knocks three times. The Fox’s password is *ember*. The Raven’s is *frost*.
 
-Switch **Ask for** from Ava to Ben and watch the probabilities. The panel uses short tokens like `Ava:red` for a clue and `Ava?` for the question. Each is one unit the model reads.
+Someone knocks three times. The password is `___`.
+
+The knock count tells you who’s at the door. That tells you which password to use. Can a tiny language model put those clues together?
+
+Change **Someone knocks** from three times to twice and watch the prediction. Under **What the model reads**, each numbered line is one token, a unit of text the model reads. The list runs in input order, from the first clue to the knock at the door.
 
 ```{=html}
-<section id="prediction-lab" class="key-lab" data-key-color-lab aria-labelledby="key-lab-title" hidden>
-  <h2 id="key-lab-title">Predict the key color</h2>
-  <form autocomplete="off">
-    <fieldset class="key-models">
-      <legend>Model</legend>
-      <div class="key-model-options">
-        <label><input type="radio" name="model" value="linear"> <span>Single layer</span></label>
-        <label><input type="radio" name="model" value="mlp"> <span>MLP</span></label>
-        <label><input type="radio" name="model" value="transformer" checked> <span>Transformer</span></label>
+<section id="prediction-lab" class="key-lab" data-password-lab aria-labelledby="key-lab-title">
+  <h2 id="key-lab-title">What’s the password?</h2>
+  <div class="key-loading" data-lab-loading role="status">
+    <progress aria-label="Loading the demo" hidden></progress>
+    <span>Enable JavaScript to use the demo.</span>
+  </div>
+  <script>
+  {
+    const loading = document.querySelector("[data-lab-loading]");
+    loading.querySelector("progress").hidden = false;
+    loading.querySelector("span").textContent = "Loading the demo…";
+  }
+  </script>
+  <div data-lab-content hidden>
+    <form autocomplete="off">
+      <fieldset class="key-models">
+        <legend>Model</legend>
+        <div class="key-model-options">
+          <label><input type="radio" name="model" value="linear"> <span>Single layer</span></label>
+          <label><input type="radio" name="model" value="mlp"> <span>MLP</span></label>
+          <label><input type="radio" name="model" value="transformer" checked> <span>Transformer</span></label>
+        </div>
+      </fieldset>
+      <div class="key-selects">
+        <label>Fox’s password
+          <select name="fox">
+            <option value="ember" selected>Ember</option>
+            <option value="frost">Frost</option>
+            <option value="moss">Moss</option>
+          </select>
+        </label>
+        <label>Raven’s password
+          <select name="raven">
+            <option value="ember">Ember</option>
+            <option value="frost" selected>Frost</option>
+            <option value="moss">Moss</option>
+          </select>
+        </label>
+        <label>Someone knocks
+          <select name="knocks">
+            <option value="twice">Twice</option>
+            <option value="three times" selected>Three times</option>
+          </select>
+        </label>
       </div>
-    </fieldset>
-    <div class="key-selects">
-      <label>Ava’s key
-        <select name="ava">
-          <option value="red" selected>Red</option>
-          <option value="blue">Blue</option>
-          <option value="green">Green</option>
-        </select>
-      </label>
-      <label>Ben’s key
-        <select name="ben">
-          <option value="red">Red</option>
-          <option value="blue" selected>Blue</option>
-          <option value="green">Green</option>
-        </select>
-      </label>
-      <label>Ask for
-        <select name="person">
-          <option value="Ava" selected>Ava</option>
-          <option value="Ben">Ben</option>
-        </select>
-      </label>
-    </div>
-    <div class="key-checks">
-      <label><input type="checkbox" name="swap"> Swap clues</label>
-      <label><input type="checkbox" name="move"> Move clues after “After lunch”</label>
-    </div>
-  </form>
+      <p class="key-pair-status" data-pair-status></p>
+    </form>
 
-  <div class="key-readout">
-    <div class="key-readout-heading">
-      <h3>Input tokens</h3>
-      <p class="key-attention-label">Attention from <span data-attention-from></span></p>
+    <div class="key-readout">
+      <div class="key-readout-heading">
+        <h3 id="key-clues-title">What the model reads</h3>
+        <p class="key-attention-label" data-attention-caption hidden>Each column shows how the last line divides its attention among the numbered lines. <a href="#clue-feedback">I also graded attention during training</a>.</p>
+      </div>
+      <div class="key-input-row key-input-head" aria-hidden="true" data-attention-head hidden>
+        <span></span><span>Block 1</span><span>Block 2</span>
+      </div>
+      <ol class="key-tokens" aria-labelledby="key-clues-title" data-tokens></ol>
+      <h3 data-probability-title>Next-token probabilities</h3>
+      <ul class="key-probabilities">
+        <li data-output="ember"><span>ember</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
+        <li data-output="frost"><span>frost</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
+        <li data-output="moss"><span>moss</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
+        <li data-output="."><span>period</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
+      </ul>
     </div>
-    <ol class="key-tokens" aria-label="Input token sequence" data-tokens></ol>
-    <h3 data-probability-title>Next-token probabilities</h3>
-    <ul class="key-probabilities">
-      <li data-output="red"><span>red</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
-      <li data-output="blue"><span>blue</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
-      <li data-output="green"><span>green</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
-      <li data-output="."><span>period</span><span class="key-probability-track" aria-hidden="true"></span><span data-percentage></span></li>
-    </ul>
-  </div>
 
-  <div class="key-generation">
-    <p>Completion <strong data-completion>—</strong></p>
-    <div class="key-actions">
-      <button type="button" data-advance>Generate one token</button>
-      <button type="button" data-restart>Reset</button>
+    <div class="key-generation">
+      <p>Completion <strong data-completion>…</strong></p>
+      <div class="key-actions">
+        <button type="button" data-advance>Generate one token</button>
+        <button type="button" data-restart>Reset completion</button>
+      </div>
     </div>
+    <p class="visually-hidden" role="status" data-status></p>
   </div>
-  <p class="visually-hidden" role="status" data-status></p>
 </section>
-<noscript><p>The model controls and charts require JavaScript.</p></noscript>
-<script src="weights.js" defer></script>
-<script src="inference.js" defer></script>
-<script src="demo.js" defer></script>
+<script>
+try {
+{{< include weights.js >}}
+{{< include inference.js >}}
+{{< include demo.js >}}
+} catch (error) {
+  const loading = document.querySelector("[data-lab-loading]");
+  loading.querySelector("progress").hidden = true;
+  loading.querySelector("span").textContent = "The demo couldn’t load. Try reloading the page.";
+  console.error(error);
+}
+</script>
 ```
+
+## From the riddle to numbers
+
+All three models answer the same question. Given the lines so far, what token comes next? I gave them four possible answers: *ember*, *frost*, *moss*, and a period. The period lets the model finish the answer after it produces a password.
+
+For the first two models, I turn each numbered position into a row of switches. There’s a switch for every token that could appear there. If line 2 says “Raven knocks three times,” that switch is on at position 2 and every other switch there is off. In numbers, on is 1 and off is 0. This is called **one-hot encoding**. It lets the model distinguish the same clue in two different positions.
 
 ## One layer adds scores
 
-Start with the structure of a **single-layer perceptron**. Each input token contributes a score for every possible output. The score depends on the token and its position. The model adds up the contributions, then uses **softmax** to turn the totals into probabilities.
+The first model has one layer of learned numbers, the basic structure of a **single-layer perceptron**, or SLP. It gives each possible next token its own score. For *moss*, it starts with a learned constant called a **bias**. Then each input switch contributes its learned **weight** if it’s on, or zero if it’s off.
 
-With the default clues, switching from Ava to Ben should move the prediction from red to blue. Give them the opposite colors and the same switch should move it from blue to red. The single layer applies the same adjustment in both cases because the question contributes its own score independently of the clues.
+Here’s the *moss* score from the actual demo with the starting passwords and three knocks. The five active switches contribute one number each.
 
-[Try the single layer](#prediction-lab){data-key-model="linear"} with Ava’s key red and Ben’s blue. Change who you ask for and watch what happens to the bars.
+::: {.key-article-table}
+| Source of the score | Contribution to *moss* |
+|---|---:|
+| Bias | −0.01321 |
+| 1. Fox knocks twice | +0.07511 |
+| 2. Raven knocks three times | +0.00736 |
+| 3. Fox’s password is *ember* | +0.04376 |
+| 4. Raven’s password is *frost* | +0.22418 |
+| 5. Someone knocks three times | +0.05210 |
+| **Sum** | **0.38930** |
+:::
+
+Line 4 literally says *frost*, yet it adds the most to the *moss* score. The model learned a separate set of weights and a bias for each possible answer.
+
+~~~{=html}
+<figure class="key-flow" aria-label="Single layer model. Input switches go through one layer of weighted sums with biases. Softmax converts the resulting scores into probabilities.">
+  <div class="key-flow-step">Input switches</div>
+  <span class="key-flow-arrow" aria-hidden="true"></span>
+  <div class="key-flow-block">
+    <span>Single learned layer</span>
+    <div class="key-flow-step">Weighted sums + biases</div>
+  </div>
+  <span class="key-flow-arrow" aria-hidden="true"></span>
+  <div class="key-flow-output">
+    <div class="key-flow-step">4 scores</div>
+    <span class="key-flow-arrow" aria-hidden="true"></span>
+    <div class="key-flow-step">Softmax</div>
+    <span class="key-flow-arrow" aria-hidden="true"></span>
+    <div class="key-flow-step">4 probabilities</div>
+  </div>
+</figure>
+~~~
+
+### Turn scores into probabilities
+
+A score can be any number, including a negative one. To get probabilities, we need nonnegative numbers that add up to 1. **Softmax** does this in two steps. It raises the constant $e$ (about 2.718) to the power of each score. Those results are all positive. Then it divides each result by the sum of all four.
+
+The other answers get their own scores from the same five lines. The exponentials of the four scores add up to about 3.9165.
+
+::: {.key-article-table}
+| Token | Score | $e^{\text{score}}$ | Probability |
+|---|---:|---:|---:|
+| *ember* | −0.07104 | 0.9314 | 23.8% |
+| *frost* | −0.07577 | 0.9270 | 23.7% |
+| *moss* | 0.38930 | 1.4759 | 37.7% |
+| Period | −0.54106 | 0.5821 | 14.9% |
+:::
+
+Softmax gives *moss* about $1.4759/3.9165\approx 37.7\%$. It’s the highest bar in the single-layer demo for exactly this prompt. The percentages add up to 100% before rounding.
+
+### Where one layer gets stuck
+
+With the starting passwords, changing three knocks to two should push the prediction from *frost* toward *ember*. Give the Fox *frost* and the Raven *ember*, and that same change should push it the other way. For the single layer, only the last line’s row of switches changes. The switch for three knocks turns off and the one for two knocks turns on. The resulting score adjustment is the same whichever passwords appeared earlier.
+
+[Try the single layer](#prediction-lab){data-key-model="linear"} with the starting riddle. It picks *moss* for three knocks. Change the count to two and it still picks *moss*, even though neither visitor has that password.
+
+## How the weights learn
+
+### Give the model an answer to check
+
+A training example consists of some input lines and one correct next token, called the **target**. Under the opening knock rules, if the Fox’s password is *moss* and someone knocks twice, the target is *moss*. I also make a second example by adding *moss* to the end of those lines. Now the target is the period (to end the example).
+
+I start with mostly random weights. The model uses them to score the answers and softmax turns those scores into probabilities. To see how well it did, I take the probability it assigned to the correct answer, $p$, and calculate:
+
+$$
+\text{loss}=-\ln(p)
+$$
+
+The natural logarithm, $\ln$, answers the reverse of the exponential we used in softmax. It asks what power of $e$ gives $p$. For one correct answer per example, this formula is the **cross-entropy loss**. Lower is better. At 25% for the right answer, the loss is about 1.39. At 75%, it falls to about 0.29. Training uses the average loss over the examples it sees.
+
+### Take one step downhill
+
+Imagine a simpler version with just *ember* and *frost*. The score for *ember* stays at 0. The score for *frost* is the one number we can change, $w$. Suppose *frost* is correct. Starting at $w=0$, the scores tie, so *frost* gets 50% and the loss is $-\ln(0.5)\approx 0.69$.
+
+How should we move $w$? Try nudging it from 0 to 0.1. The loss goes from about 0.693 to 0.644, a drop of 0.049 over 0.1 units. That’s a slope of about $-0.49$ over that interval. The exact slope at 0 is $-0.5$. The **gradient** is the collection of these slopes, one for each adjustable number in the model.
+
+**Gradient descent** subtracts the slope multiplied by a **learning rate**, which sets the size of the update. A negative slope means the loss falls to the right, so subtracting it increases the weight. With a learning rate of 2 in this example:
+
+$$
+\text{new weight}=0-2(-0.5)=1
+$$
+
+At $w=1$, softmax gives *frost* $e^1/(1+e^1)\approx 73\%$, so the loss falls to about 0.31.
+
+~~~{=html}
+<figure class="key-math-plot">
+  <svg viewBox="0 0 384 200" role="img" aria-labelledby="key-loss-title key-loss-desc">
+    <title id="key-loss-title">One gradient descent step</title>
+    <desc id="key-loss-desc">Loss falls as the frost score increases. A step from weight zero to weight one drops the loss from 0.69 to 0.31.</desc>
+    <path class="key-plot-grid" d="M48 51H336 M48 101H336"/>
+    <path class="key-plot-axis" d="M48 30V151H336 M144 151v4 M192 151v4 M336 151v4"/>
+    <text x="48" y="19">Loss</text>
+    <text x="39" y="55" text-anchor="end">2</text>
+    <text x="39" y="105" text-anchor="end">1</text>
+    <text x="39" y="155" text-anchor="end">0</text>
+    <text x="48" y="171" text-anchor="middle">−2</text>
+    <text x="144" y="171" text-anchor="middle">0</text>
+    <text x="192" y="171" text-anchor="middle">1</text>
+    <text x="336" y="171" text-anchor="middle">4</text>
+    <text x="192" y="193" text-anchor="middle">Weight w</text>
+    <polyline class="key-plot-curve" points="48.00,44.65 54.00,50.12 60.00,55.49 66.00,60.76 72.00,65.93 78.00,70.98 84.00,75.90 90.00,80.69 96.00,85.34 102.00,89.83 108.00,94.16 114.00,98.31 120.00,102.30 126.00,106.09 132.00,109.70 138.00,113.12 144.00,116.34 150.00,119.37 156.00,122.20 162.00,124.84 168.00,127.30 174.00,129.56 180.00,131.66 186.00,133.58 192.00,135.34 198.00,136.94 204.00,138.40 210.00,139.73 216.00,140.93 222.00,142.01 228.00,142.99 234.00,143.87 240.00,144.65 246.00,145.36 252.00,145.99 258.00,146.55 264.00,147.06 270.00,147.50 276.00,147.90 282.00,148.26 288.00,148.57 294.00,148.85 300.00,149.10 306.00,149.32 312.00,149.51 318.00,149.68 324.00,149.84 330.00,149.97 336.00,150.09"/>
+    <defs>
+      <marker id="key-loss-step-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path class="key-plot-arrowhead" d="M0 0L10 5L0 10Z"/>
+      </marker>
+    </defs>
+    <path class="key-plot-step" d="M151 115L186 129" marker-end="url(#key-loss-step-arrow)"/>
+    <path class="key-plot-axis" d="M146 87L144 111 M198 131L206 121"/>
+    <circle class="key-plot-start" cx="144" cy="116.34" r="4.5"/>
+    <circle class="key-plot-after" cx="192" cy="135.34" r="4.5"/>
+    <text x="146" y="64" text-anchor="middle">Weight 0</text>
+    <text x="146" y="82" text-anchor="middle">Loss 0.69</text>
+    <text x="210" y="99">Weight 1</text>
+    <text x="210" y="116">Loss 0.31</text>
+  </svg>
+  <figcaption>One weight changes. The curve shows the loss we’d get at each possible value.</figcaption>
+</figure>
+~~~
+
+A smaller learning rate would take a shorter step. On a curve with a low point, a step that’s too large can jump past it. In a network with many weights, we calculate the slopes by working backward from the loss through the model’s layers. This calculation is called **backpropagation**. We update the weights, run the model again, and repeat.
 
 ## A hidden layer combines clues
 
-A **multilayer perceptron** (MLP) adds a hidden layer before it scores the outputs. Its activation function, ReLU, clips negative values to zero. A hidden unit can learn to cross that threshold when it sees both `Ava?` and `Ava:red` in particular slots. That gives the model a signal for the combination.
+A **multilayer perceptron**, or MLP, inserts a **hidden layer** between the input switches and the output scores. Each unit in the hidden layer first makes a weighted sum and adds a bias, just like a unit in the single-layer model. Then it passes the result through an **activation function**, a rule that changes the sum before handing it to the next layer.
 
-[Try the MLP](#prediction-lab){data-key-model="mlp"} and check **Move clues after “After lunch”**. It learned the puzzle in the original slots. With the clues in slots it never trained on, it got 11 of 36 answers right.
+~~~{=html}
+<figure class="key-flow key-flow-mlp" aria-label="Multilayer perceptron. Input switches go through a hidden layer with weighted sums and ReLU, producing 64 hidden values. A second learned layer produces four scores, which softmax converts to four probabilities.">
+  <div class="key-flow-stages">
+    <div class="key-flow-step">Input switches</div>
+    <span class="key-flow-arrow" aria-hidden="true"></span>
+    <div class="key-flow-block">
+      <span>Hidden layer</span>
+      <div>
+        <div class="key-flow-step">Weighted sums + biases</div>
+        <span class="key-flow-arrow" aria-hidden="true"></span>
+        <div class="key-flow-step">ReLU</div>
+      </div>
+    </div>
+    <span class="key-flow-arrow" aria-hidden="true"></span>
+    <div class="key-flow-step">64 hidden values</div>
+    <span class="key-flow-arrow" aria-hidden="true"></span>
+    <div class="key-flow-block">
+      <span>Output layer</span>
+      <div class="key-flow-step">Weighted sums + biases</div>
+    </div>
+  </div>
+  <span class="key-flow-arrow" aria-hidden="true"></span>
+  <div class="key-flow-output">
+    <div class="key-flow-step">4 scores</div>
+    <span class="key-flow-arrow" aria-hidden="true"></span>
+    <div class="key-flow-step">Softmax</div>
+    <span class="key-flow-arrow" aria-hidden="true"></span>
+    <div class="key-flow-step">4 probabilities</div>
+  </div>
+</figure>
+~~~
 
-## Attention looks up the clue
+### What ReLU does
 
-At `Ben?`, the transformer makes a **query** vector. It compares that query with a **key** vector made from each token to decide how much weight to give it. It then blends the tokens’ **value** vectors using those weights.
+I used **ReLU**, short for rectified linear unit. It returns zero for an input below zero and passes positive inputs through. Written as a formula, $\operatorname{ReLU}(x)=\max(0,x)$, the bigger of 0 and $x$.
 
-[Try the transformer](#prediction-lab){data-key-model="transformer"} and switch between Ava and Ben. The blue bars show which tokens get the most weight in that blend. Move the clues and watch the strongest bar follow the requested person.
+The change at zero matters. A stack of weighted sums and biases alone can be combined into one weighted sum and bias. ReLU gives a hidden unit a way to respond to a combination of clues.
 
-```{=html}
+For example, imagine a unit that adds 1 for each of these clues in its expected position:
+
+- The Raven knocks three times.
+- The Raven’s password is *frost*.
+- Someone knocks three times.
+
+Give that unit a bias of $-2$. With all three clues present, the sum is $3-2=1$, and ReLU passes 1 through. With only two clues, the sum is $2-2=0$. With fewer clues, it’s negative. In both cases the unit outputs zero. The next layer can use that unit’s output as evidence for *frost*.
+
+~~~{=html}
+<figure class="key-math-plot">
+  <svg viewBox="0 0 384 200" role="img" aria-labelledby="key-relu-title key-relu-desc">
+    <title id="key-relu-title">The ReLU activation function</title>
+    <desc id="key-relu-desc">ReLU outputs zero below zero and passes positive inputs through. Two matching clues give input zero and output zero. Three matching clues give input one and output one.</desc>
+    <path class="key-plot-grid" d="M192 110H236V146"/>
+    <path class="key-plot-axis" d="M47 146H337 M192 29V151 M104 146v5 M236 146v5 M280 146v5 M187 110h5 M187 74h5"/>
+    <text x="192" y="18" text-anchor="middle">Output</text>
+    <text x="181" y="78" text-anchor="end">2</text>
+    <text x="181" y="114" text-anchor="end">1</text>
+    <text x="104" y="167" text-anchor="middle">−2</text>
+    <text x="192" y="167" text-anchor="middle">0</text>
+    <text x="236" y="167" text-anchor="middle">1</text>
+    <text x="280" y="167" text-anchor="middle">2</text>
+    <text x="192" y="193" text-anchor="middle">Input to ReLU</text>
+    <path class="key-plot-curve" d="M60 146H192L324 38"/>
+    <path class="key-plot-axis" d="M186 137L190 143 M240 109L249 106"/>
+    <circle class="key-plot-after" cx="192" cy="146" r="4"/>
+    <circle class="key-plot-after" cx="236" cy="110" r="4"/>
+    <text x="182" y="137" text-anchor="end">2 clues (0 → 0)</text>
+    <text x="253" y="109">3 clues</text>
+    <text x="253" y="127">(1 → 1)</text>
+  </svg>
+  <figcaption>The inputs at both marked points include the bias of −2.</figcaption>
+</figure>
+~~~
+
+Those weights illustrate a possible unit. In the demo, the model learns weights for 64 hidden units, and its output layer uses their values to score the four answers.
+
+[Try the MLP](#prediction-lab){data-key-model="mlp" data-raven-password="moss"}. It starts with *ember* for the Fox and *moss* for the Raven, a pair it saw in training. It gets *moss* right after three knocks. Change the Raven’s password to *frost*. That pair was held out, and the MLP still guesses *moss*.
+
+[Try a confident mistake](#prediction-lab){data-key-model="mlp" data-fox-password="moss" data-raven-password="ember" data-knocks="twice"}. Two knocks mean the Fox is at the door, so the answer is *moss*. The MLP puts 91.0% on *frost*, a password neither visitor has. The percentage is the model’s confidence in its guess.
+
+## Two attention blocks follow the clues {#attention-looks-up-the-clue}
+
+The MLP uses a fixed position for each of its input switches. The transformer gives each possible token an **embedding**, a list of 16 learned numbers. The model can adjust those numbers during training, just like its other weights.
+
+**Attention** lets one position pull information from other positions. An **attention head** scores how well the positions match and blends what they have to share. In the first block, the head turns each embedding into three vectors, or lists of numbers, using a separate set of learned weights for each:
+
+- A **query** describes what the current position is looking for.
+- A **key** describes what each candidate position can match.
+- A **value** carries the information a position can pass along if it gets attention.
+
+~~~{=html}
+<figure class="key-attention-head">
+  <div class="key-head-flow" role="img" aria-label="One attention head, shown for line 5 and the two knock clues. Use the query made from line 5’s embedding and the keys made from the clue embeddings to score the clues. Scale the scores and apply softmax to get one attention weight per clue. Multiply each clue’s value vector by its weight and add the results to get line 5’s attention output.">
+    <div class="key-flow-step key-head-focus">
+      <strong>Line 5 embedding</strong>
+      <span>Someone knocks three times</span>
+    </div>
+    <div class="key-flow-step key-head-clues">
+      <strong>Knock clue embeddings</strong>
+      <span>Fox knocks twice<br>Raven knocks three times</span>
+    </div>
+    <div class="key-head-wire key-head-focus-wire" aria-hidden="true"></div>
+    <div class="key-head-junction key-head-clue-fork" aria-hidden="true"><span></span><span></span></div>
+    <div class="key-flow-step key-head-query"><strong>Query</strong><span>From line 5</span></div>
+    <div class="key-flow-step key-head-keys"><strong>Keys</strong><span>One per clue</span></div>
+    <div class="key-flow-step key-head-values"><strong>Values</strong><span>One per clue</span></div>
+    <div class="key-head-junction key-head-score-join" aria-hidden="true"><span></span><span></span></div>
+    <div class="key-head-wire key-head-value-wire" aria-hidden="true"></div>
+    <div class="key-flow-step key-head-scores">
+      <span>Compare query with each key</span>
+      <span>Scale scores and apply softmax</span>
+      <strong>One attention weight per clue</strong>
+    </div>
+    <div class="key-head-junction key-head-output-join" aria-hidden="true"><span></span><span></span></div>
+    <div class="key-flow-step key-head-output">
+      <span>Multiply each value by its weight, then add</span>
+      <strong>Attention output for line 5</strong>
+    </div>
+  </div>
+  <figcaption>Every line produces a query, a key, and a value. Here I’m following line 5’s query and the keys and values of the two knock clues.</figcaption>
+</figure>
+~~~
+
+### Work through one attention calculation
+
+Suppose line 5 has the query $[2,1]$, and we compare only the Raven’s and Fox’s knock clues. I’m using two numbers per vector to keep the arithmetic short. The demo uses 16 and compares all the lines in view.
+
+1. **Compare the query with each key.** Multiply corresponding numbers and add the products. If the Raven’s key is $[1,0]$, its match score is $2\times1+1\times0=2$. If the Fox’s key is $[0,1]$, its score is $2\times0+1\times1=1$.
+2. **Scale the scores and apply softmax.** Divide by the square root of the number of coordinates, $\sqrt{2}$ here. That keeps typical score sizes comparable as the vectors get wider. The scaled scores are about 1.41 and 0.71. Their exponentials are about 4.11 and 2.03. Dividing by their sum gives the Raven about 0.67 of the attention and the Fox about 0.33.
+3. **Blend the values.** Suppose the Raven’s value is $[3,0]$ and the Fox’s is $[0,3]$. Give each vector its share of the blend. The first coordinate is $0.67\times3+0.33\times0=2.01$. The second is $0.67\times0+0.33\times3=0.99$. The attention output is approximately $[2.01,0.99]$.
+
+The block adds the blend to line 5’s existing vector, then centers and rescales the coordinates and applies a learned scale and bias before the MLP. The demo does the same calculation with learned vectors and divides the match scores by $\sqrt{16}=4$. [Vaswani et al., *Attention Is All You Need*, §§3.1–3.2](https://arxiv.org/html/1706.03762v7#S3.SS2)
+
+The block does this at every position, with a simple rule: a position can see its own line and earlier lines. That rule is **causal attention**. Next, an MLP transforms each position’s updated vector separately. The second block repeats both operations using the vectors from the first block. The model uses the final position’s vector to score the four next tokens and then applies softmax. [Vaswani et al., *Attention Is All You Need*, §§3.2–3.4](https://arxiv.org/html/1706.03762v7#S3.SS2)
+
+~~~{=html}
 <figure class="key-flow" aria-label="The path from tokens to next-token probabilities">
   <div class="key-flow-step">Token vectors</div>
   <span class="key-flow-arrow" aria-hidden="true"></span>
   <div class="key-flow-block">
-    <span>Transformer block</span>
+    <span>Transformer block × 2</span>
     <div>
       <div class="key-flow-step">Causal attention</div>
       <span class="key-flow-arrow" aria-hidden="true"></span>
@@ -122,31 +403,87 @@ At `Ben?`, the transformer makes a **query** vector. It compares that query with
   <span class="key-flow-arrow" aria-hidden="true"></span>
   <div class="key-flow-step">Next-token probabilities</div>
 </figure>
-```
+~~~
 
-Attention gathers information across positions, up to and including the current token. The MLP then transforms each position’s vector on its own. To predict what comes next, the model scores the possible outputs using the final position’s vector. [Vaswani et al., *Attention Is All You Need*, §§3.2–3.4](https://arxiv.org/html/1706.03762v7#S3.SS2)
+[Try the transformer](#prediction-lab){data-key-model="transformer"} with the starting passwords and three knocks.
+
+::: {#clue-feedback}
+For each training riddle, I marked the visitor’s knock rule for block 1 and their password clue for block 2. The usual loss rewards predicting the right next token. I added a penalty when those marked lines received little attention. In the browser, the model computes attention from the current riddle using its saved weights.
+:::
+
+~~~{=html}
+<figure class="key-attention-trace" aria-label="The strongest attention links from line 5 in each transformer block">
+  <ol role="list">
+    <li class="key-trace-hop">
+      <strong>Block 1</strong>
+      <span class="key-trace-token"><span>Line 5</span>Someone knocks <b>three times</b></span>
+      <span class="key-flow-arrow" aria-hidden="true"></span>
+      <span class="key-trace-token"><span>Line 2</span><b>Raven</b> knocks three times</span>
+    </li>
+    <li class="key-trace-hop">
+      <strong>Block 2</strong>
+      <span class="key-trace-token"><span>Line 5</span>Updated by block 1</span>
+      <span class="key-flow-arrow" aria-hidden="true"></span>
+      <span class="key-trace-token"><span>Line 4</span>Raven’s password is <b>frost</b></span>
+    </li>
+  </ol>
+  <figcaption>Each arrow points to the clue with the largest weight in that block’s blend. The answer bars reflect the full computation, including the values being blended and the layers that follow. To see how much a clue changes the answer, you could change that clue and run the model again.</figcaption>
+</figure>
+~~~
+
+The green underlines mark key words in the last line and the highest-weight clue in each block. Switch to two knocks to see the clue underlines move to the Fox.
 
 ## Generate one token at a time
 
-In the [transformer panel](#prediction-lab){data-key-model="transformer"}, click **Generate one token**. The model picks its most likely color and adds it to the input. Now the attention bars come from that new token, and the model predicts a period. Click again to finish. A longer completion uses the same loop.
+Open the [transformer panel](#prediction-lab){data-key-model="transformer"} and click **Generate one token**. Each click chooses the most probable of the four possible tokens, including the period. With these clues, *frost* has the highest probability, so the model adds it as line 6. It reads the six lines together to predict the next token. The second click produces a period. This demo stops at a period or after two tokens. A longer text generator can keep predicting and appending tokens until it reaches its own stopping point.
 
-::: {.key-method}
-```{=html}
-<details>
-<summary>Training setup and results</summary>
-```
+## How I trained and tested the demo
 
-All three models trained on the same 36 prompts covering every combination of question name, three colors per key, and both clue orders. They learned to predict the answer and then a period. The moved layout kept the same tokens and put the clues in new slots. The transformer uses one attention head, one block, and no positional embeddings because clue order is irrelevant to this puzzle.
+In the widget, the Fox always knocks twice and the Raven always knocks three times. The dataset includes that assignment and its reverse, so the model has to use the knock-rule clues to know who’s at the door. With nine password pairs and two possible knock counts at the door, those two assignments make 36 starting riddles.
 
-| Model | Original slots | Moved clues |
+I kept three complete password pairs out of training under both assignments and both knock counts. One is the starting pair of *ember* for the Fox and *frost* for the Raven. That left 24 training riddles and 12 held-out riddles. Each visitor still used each individual password somewhere in training.
+
+Each training riddle contributes two examples, one for the password and one for the period. At each update I used all 48 examples. The code makes 600 updates per model using **AdamW**, an update rule that adapts the size of each weight’s step using its recent gradients. The base learning rate is 0.015. The models train offline, and the demo uses their saved weights to make predictions in your browser. [Loshchilov and Hutter, *Decoupled Weight Decay Regularization*](https://arxiv.org/abs/1711.05101)
+
+The transformer has one attention head per block. I add the clue penalty to the next-token loss with a weight of 0.25. The penalty applies to the training examples where the next token is a password. In one run with the same split and starting weights and that penalty turned off, the transformer solved 8 of 12 held-out riddles.
+
+I counted how often the top predicted password was correct. The held-out column measures how well these trained models combine familiar clues in new password pairings under the same riddle rules.
+
+::: {.key-article-table}
+| Model | Training riddles | Held-out riddles |
 |---|---:|---:|
-| Single layer | 24 / 36 | 16 / 36 |
-| MLP | 36 / 36 | 11 / 36 |
-| Transformer | 36 / 36 | 36 / 36 |
-
-Scores count correct color predictions. The charts run inference on the trained weights each time you edit the prompt. [Training code](train.py) · [Browser inference](inference.js)
-
-```{=html}
-</details>
-```
+| Single layer | 18 / 24 | 0 / 12 |
+| MLP | 24 / 24 | 5 / 12 |
+| Transformer with clue feedback | 24 / 24 | 12 / 12 |
 :::
+
+### What happens during training
+
+I reran the demo’s training with the same seed and settings. At each step, the top chart averages next-token cross-entropy over 48 predictions (one password and one ending period for each of the 24 training riddles). I leave the transformer’s extra attention penalty out of the plotted loss so the curves measure the same thing.
+
+The bottom chart checks the password on the four held-out riddles that use the starting password pair. I use those four riddles to track progress during training and call them the **validation set**. All 12 held-out riddles stay out of the weight updates. I fixed the settings and the 600-update stopping point before logging these results. The table above counts all 12 held-out riddles.
+
+![The top panel tracks loss on the 24 training riddles, including both password and period predictions. The bottom panel counts correct passwords on four validation riddles at each 20-update checkpoint.](training-curves.svg){fig-alt="Training cross-entropy falls for all three models. At the end of 600 updates, validation accuracy is zero out of four for the single layer, two for the MLP, and four for the transformer." .key-experiment-chart}
+
+Cross-entropy can keep falling after the correct answer ranks first. That can push the displayed probability close to 100%. The MLP’s training loss ends near zero, yet it gets just two of the four validation passwords right at the end of the run. The transformer gets all four right at the first checkpoint after training starts, 20 updates in.
+
+### How much does the split matter?
+
+The 12-of-12 result above comes from one set of held-out password pairs and one starting seed. I repeated the transformer experiment for three splits that rotate which complete pairs are held out. Each split still has 24 training riddles and 12 held-out riddles. One reserves the pairs where both visitors have the same password. The other two each reserve a different set of mismatched pairs, including the demo’s split.
+
+Within each split, I trained from five starting seeds with the clue feedback turned on and again with it turned off. Each pair of runs starts from the same weights and trains for the same 600 updates. The dots show the number of correct held-out passwords in each run.
+
+![Each dot is one run. Repeated scores are stacked within a row so all five starting seeds are visible for each feedback setting.](split-results.svg){fig-alt="Held-out transformer results by password-pair split. In every row all five green circles with feedback are at 12 correct. Blue diamonds with feedback off span 11 to 12 for the same-password split and 8 to 12 across the two other splits." .key-experiment-chart}
+
+With clue feedback, the transformer got all 12 right in all 15 runs. With feedback turned off, it got between 8 and 12 right. In the same-password split, either visitor gives the same answer, so a correct password leaves open whether the model identified the visitor.
+
+On the two splits with different passwords for the visitors, all 10 runs with feedback got 12 right. The 10 runs with feedback off ranged from 8 to 12. This checks how consistently the model handles new password pairings with the same clue vocabulary, line order, and riddle template.
+
+[Training code](train.py) · [Browser inference](inference.js) · [Experiment code](experiments.py) · [Recorded results](experiment-results.json)
+
+To reproduce the plots and recorded results, save `train.py` and `experiments.py` together. Run this command in their directory.
+
+~~~sh
+uv run --python 3.13 --with torch==2.15.0 --with numpy \
+  --with matplotlib==3.10.8 python experiments.py
+~~~

@@ -1,6 +1,6 @@
-/* global keyColorWeights */
-const predictKeyColor = (() => {
-  const { tokens, outputs, contextSize, linear, mlp, transformer } = keyColorWeights;
+/* global passwordWeights */
+const predictPassword = (() => {
+  const { tokens, outputs, contextSize, linear, mlp, transformer } = passwordWeights;
   const tokenIds = new Map(tokens.map((token, index) => [token, index]));
   const dot = (left, right) => left.reduce((sum, value, i) => sum + value * right[i], 0);
   const add = (left, right) => left.map((value, i) => value + right[i]);
@@ -30,21 +30,30 @@ const predictKeyColor = (() => {
     return features;
   }
 
+  function decoderBlock(states, weight) {
+    const keys = states.map(state => dense(state, weight("key.weight")));
+    const values = states.map(state => dense(state, weight("value.weight")));
+    const attention = [];
+    const nextStates = states.map((state, position) => {
+      const query = dense(state, weight("query.weight"));
+      const prefix = keys.slice(0, position + 1);
+      const weights = softmax(prefix.map(key => dot(query, key) / Math.sqrt(query.length)));
+      attention.push(weights);
+      const mixed = state.map((_, i) => weights.reduce((sum, score, j) => sum + score * values[j][i], 0));
+      const attended = layerNorm(add(state, mixed), weight("attention_norm.weight"), weight("attention_norm.bias"));
+      const hidden = relu(dense(attended, weight("mlp_in.weight"), weight("mlp_in.bias")));
+      const transformed = dense(hidden, weight("mlp_out.weight"), weight("mlp_out.bias"));
+      return layerNorm(add(attended, transformed), weight("mlp_norm.weight"), weight("mlp_norm.bias"));
+    });
+    return { states: nextStates, finalAttention: attention.at(-1) };
+  }
+
   function decoder(ids) {
-    const weights = transformer;
-    const embeddings = ids.map(id => weights["embedding.weight"][id]);
-    const last = embeddings.at(-1);
-    // Only the final row is needed. For this row, every supplied token is in the causal prefix.
-    const query = dense(last, weights["query.weight"]);
-    const keys = embeddings.map(embedding => dense(embedding, weights["key.weight"]));
-    const values = embeddings.map(embedding => dense(embedding, weights["value.weight"]));
-    const attention = softmax(keys.map(key => dot(query, key) / Math.sqrt(query.length)));
-    const mixed = query.map((_, i) => values.reduce((sum, value, j) => sum + value[i] * attention[j], 0));
-    const attended = layerNorm(add(last, mixed), weights["attention_norm.weight"], weights["attention_norm.bias"]);
-    const hidden = relu(dense(attended, weights["mlp_in.weight"], weights["mlp_in.bias"]));
-    const transformed = dense(hidden, weights["mlp_out.weight"], weights["mlp_out.bias"]);
-    const state = layerNorm(add(attended, transformed), weights["mlp_norm.weight"], weights["mlp_norm.bias"]);
-    return { scores: dense(state, weights["readout.weight"], weights["readout.bias"]), attention };
+    const embeddings = ids.map(id => transformer["embedding.weight"][id]);
+    const first = decoderBlock(embeddings, name => transformer["blocks.0." + name]);
+    const second = decoderBlock(first.states, name => transformer["blocks.1." + name]);
+    const scores = dense(second.states.at(-1), transformer["readout.weight"], transformer["readout.bias"]);
+    return { scores, attention: [first.finalAttention, second.finalAttention] };
   }
 
   return (model, prompt) => {
