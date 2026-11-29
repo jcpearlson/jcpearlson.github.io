@@ -8,8 +8,24 @@ toc: false
 format:
   html:
     html-math-method: mathml
+    include-in-header:
+      text: |
+        <meta property="og:type" content="article">
+        <meta property="og:title" content="How a Tiny Transformer Solves a Riddle">
+        <meta property="og:description" content="Three knocks, two clues, and one password. Try the riddle with a single layer, an MLP, and a tiny transformer.">
+        <meta property="og:url" content="https://joshpearlson.com/articles/posts/tiny-transformer/">
+        <meta property="og:image" content="https://joshpearlson.com/articles/posts/tiny-transformer/social-card.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="Terminal-style card showing the riddle and held-out results: single layer 0 of 12, MLP 5 of 12, transformer 12 of 12.">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="How a Tiny Transformer Solves a Riddle">
+        <meta name="twitter:description" content="Three knocks, two clues, and one password. Try the riddle with a single layer, an MLP, and a tiny transformer.">
+        <meta name="twitter:image" content="https://joshpearlson.com/articles/posts/tiny-transformer/social-card.png">
+        <meta name="twitter:image:alt" content="Terminal-style card showing the riddle and held-out results: single layer 0 of 12, MLP 5 of 12, transformer 12 of 12.">
 css: lab-20261129.css
 resources:
+  - "social-card.png"
   - "weights.js"
   - "inference.js"
   - "demo.js"
