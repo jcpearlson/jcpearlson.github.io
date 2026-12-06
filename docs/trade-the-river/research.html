@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Trade the River experiments, pilot results, and scoring controls." />
+    <meta name="theme-color" content="#102019" />
+    <title>Research archive · Trade the River</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="cross-model.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#studies">Skip to studies</a>
+    <header class="site-header">
+      <div class="wrap nav">
+        <a href="index.html" class="wordmark"><span class="brand-icon" aria-hidden="true">♠</span> Trade the River</a>
+        <nav aria-label="Main navigation">
+          <a href="index.html#replay">Replay</a>
+          <a href="cross-model.html">Cross-model study</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="opening research-hero">
+        <div class="wrap research-intro archive-intro">
+          <div>
+            <p class="eyebrow on-dark">Trade the River</p>
+            <h1>Research archive</h1>
+            <p>Results from live games, matched decisions, and offline checks of the benchmark.</p>
+          </div>
+          <nav class="archive-nav" aria-label="Research sections">
+            <a href="#studies">Matched model studies</a>
+            <a href="#information">Information and prices</a>
+            <a href="#pilots">Whole-game pilots</a>
+            <a href="#controls">Offline controls</a>
+            <a href="https://github.com/jcpearlson/trade-the-river-benchmark">Data and Python code on GitHub</a>
+          </nav>
+        </div>
+      </section>
+
+      <section class="wrap research-section" id="studies" aria-labelledby="studies-title">
+        <div class="research-heading">
+          <div><p class="eyebrow">Matched decisions</p><h2 id="studies-title">Model comparisons</h2></div>
+          <p>Each comparison holds the deal and decision point fixed. Scripted traders finish the hand.</p>
+        </div>
+        <div class="research-probe-grid archive-grid">
+          <article class="research-panel">
+            <h3>Haiku, Sonnet and Opus 5.5</h3>
+            <p class="archive-result">96 original deals and 48 fresh quote deals</p>
+            <p>Haiku Max led Sonnet High and Opus Medium in expected quote profit on both sets of deals against scripted traders.</p>
+            <p>The study also measures reasoning effort, use of the public tape, and the cost of pricing with a card calculator.</p>
+            <div class="study-links"><a class="study-text-link" href="cross-model.html">Interactive results</a><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/docs/findings.md">Findings</a><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/docs/protocol.md">Protocol</a></div>
+          </article>
+          <article class="research-panel">
+            <h3>Haiku effort sweep</h3>
+            <p class="archive-result">+5.64¢ per quote at Max versus Medium</p>
+            <p>All four efforts completed the same 96 deals. Max’s advantage was smaller when taking quotes (+1.29¢) and responding with the tape visible (+0.93¢).</p>
+            <p>Legal quote swaps on 42 deals separately tested the width and midpoint. Both substitutions improved average profit in that subset.</p>
+            <div class="study-links"><a class="study-text-link" href="index.html#study">Haiku charts</a><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/tree/main/data/haiku-effort">Data and checkpoints</a></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="research-probes" id="information" aria-labelledby="information-title">
+        <div class="wrap research-section">
+          <div class="research-heading">
+            <div><p class="eyebrow">Information and prices</p><h2 id="information-title">What could a trader infer?</h2></div>
+            <p>These tests separate the card math from the information in quotes, fills, and client orders.</p>
+          </div>
+          <div class="research-probe-grid archive-grid">
+            <article class="research-panel">
+              <h3>Earlier public tape</h3>
+              <p class="archive-result">2.49¢ to 2.43¢ forecast RMSE</p>
+              <p>The offline policy used 252 held-out response checkpoints from four development deals. Seeing the earlier tape changed 12 actions and 11 executions. The total EV gain was +0.008¢ per checkpoint.</p>
+              <p>A sibling table’s tape scored better on forecast error, and three of four leave-one-deal-out refits reversed the sign of the improvement.</p>
+              <div class="study-links"><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/data/information/summary.json">Scorecard</a><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/docs/studies.md#information-use-evaluation">Controls and calibration</a><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/data/information/pairs.json">Paired data</a></div>
+            </article>
+            <article class="research-panel">
+              <h3>The same bid with two motives</h3>
+              <p class="archive-result">24 live Haiku Medium deals</p>
+              <p>The model moved 0.56¢ toward the card-implied price. One response jumped from 83.72¢ to 100¢ on a client order with no card information. The prespecified difference between the rules was −0.12¢ with a 95% interval from −1.44¢ to +0.65¢.</p>
+              <p>The later 48-deal cross-model probes tested the same distinction at higher effort and introduced an uncertain bid source.</p>
+              <div class="study-links"><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/data/information/matched-bid/design.json">Probe design</a><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/data/information/matched-bid/scores.json">Pilot scores</a><a class="study-text-link" href="cross-model.html#probes">Later probes</a></div>
+            </article>
+            <article class="research-panel">
+              <h3>Known private signal</h3>
+              <p class="archive-result">16 synthetic control boards</p>
+              <p>When the quote encoded a hidden card, the exact decoder reduced squared forecast error by 0.795¢² and gained 0.145¢ of trading EV per opportunity. Treating the sham quote as informative increased squared error by 0.795¢².</p>
+              <div class="study-links"><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/data/information/channel-check.json">Per-board control scores</a></div>
+            </article>
+            <article class="research-panel">
+              <h3>Visible-card calculator</h3>
+              <p class="archive-result">64 fresh matched pairs per setting</p>
+              <p>Supplying exact visible-card value lowered quote-generation costs for Sonnet High and Opus Medium. All three profit intervals included zero.</p>
+              <div class="study-links"><a class="study-text-link" href="cross-model.html#calculator">Profit, tokens, and cost</a></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap research-section" id="pilots" aria-labelledby="pilots-title">
+        <div class="research-heading">
+          <div><p class="eyebrow">Live whole games</p><h2 id="pilots-title">Pilot tables</h2></div>
+          <p>Live seats make their own orders. Drawn-river profit and exact expected profit are reported separately.</p>
+        </div>
+        <div class="research-probe-grid archive-grid">
+          <article class="research-panel">
+            <h3>Four-seat Haiku pilot</h3>
+            <p class="archive-result">12 games on four underlying deals</p>
+            <p>High averaged 10.69¢ of expected profit per seat per hand versus 4.93¢ for Low. High led on three deals. The drawn rivers produced a wider gap, with High at +47.50¢ and Low at −31.88¢.</p>
+            <p>Before trading, forecast RMSE against the exact visible-card price was 8.67¢ for High and 26.78¢ for Low. At the close, the visible-card calculator had a 2.45¢ RMSE against the full-information price.</p>
+            <p>The pilot used a recovery rule after output limits. Across 528 valid decisions, 110 attempts hit an output limit.</p>
+            <div class="study-links"><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/data/pilots/four-seat-haiku/summary.json">Scorecard</a><a class="study-text-link" href="index.html#replay">All 12 games</a><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/media/trade-the-river.mp4">Silent round walkthrough</a><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/docs/studies.md#four-seat-haiku-pilot">Findings</a></div>
+          </article>
+          <article class="research-panel">
+            <h3>Seat-swapped Claude pilot</h3>
+            <p class="archive-result">Four tables on two independent deals</p>
+            <p>High led Low by 4.44¢ per seat per game under the original $0.002-per-decision cap. High submitted 25 of 88 decisions and hit the output limit 61 times.</p>
+            <p>The smoothed Elo estimate was +280 for High. The interval ran from −291 to an unbounded upper endpoint. This pilot describes performance under its cap.</p>
+            <div class="study-links"><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/data/pilots/seat-swapped-haiku/leaderboard.json">Pilot board</a><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/tree/main/data/pilots/seat-swapped-haiku">Game journals</a><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/docs/studies.md#seat-swapped-pilot">Constraints and accounting</a></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="research-probes" id="controls" aria-labelledby="controls-title">
+        <div class="wrap research-section">
+          <div class="research-heading">
+            <div><p class="eyebrow">Offline controls</p><h2 id="controls-title">Scoring and scenario checks</h2></div>
+            <p>Scripted policies test the game engine and the measurement design.</p>
+          </div>
+          <div class="research-probe-grid archive-grid">
+            <article class="research-panel">
+              <h3>Fixed-spread self-play</h3>
+              <p class="archive-result">369 fills with client incentives, zero with cards alone</p>
+              <p>The same 128 deals ran with bots quoting 8¢ around their own fair values. Responders traded when expected gains were positive. The client-aware policy included the marginal client bonus at the current position.</p>
+              <div class="study-links"><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/tree/main/data/controls">Reproduction and reasoning</a></div>
+            </article>
+            <article class="research-panel">
+              <h3>Matched scenario baselines</h3>
+              <p class="archive-result">96 deals and 288 scripted checkpoints</p>
+              <p>In the client-aware baseline, posting the scripted quote improved terminal EV by 3.52¢ versus skipping. Taking the scripted action moved EV by −1.26¢ versus passing, based on the full continuation.</p>
+              <div class="study-links"><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/docs/protocol.md#matched-decisions">Scenario harness</a></div>
+            </article>
+            <article class="research-panel">
+              <h3>Cards-only oracle dry run</h3>
+              <p class="archive-result">Eight scripted tables, 352 decisions, $0</p>
+              <p>Two fixtures exercised both seat swaps with and without supplied visible-card prices. The scripted high-minus-low interaction was +1.00¢ per seat. Its purpose was to verify paired accounting, replay, and run safeguards before a live replication.</p>
+              <div class="study-links"><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/data/controls/oracle/comparison.json">Verified fixture scores</a><a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/docs/studies.md#offline-controls">Replication protocol</a></div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap footer">
+      <a href="index.html" class="wordmark"><span class="brand-icon" aria-hidden="true">♠</span> Trade the River</a>
+      <a href="index.html#game">Rules</a><a href="index.html#replay">Replay</a><a href="cross-model.html">Cross-model results</a>
+    </footer>
+  </body>
+</html>

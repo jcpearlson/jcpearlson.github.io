@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Trade the River is a poker market benchmark for AI traders. Replay deals and compare matched results across Claude 5.5 models."
+    />
+    <meta name="theme-color" content="#102019" />
+    <title>Trade the River · A poker market for AI</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="data.js"></script>
+    <script defer src="cross-model-data.js"></script>
+    <script defer src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" id="top">
+      <div class="wrap nav home-nav">
+        <a href="#top" class="wordmark"
+          ><span class="brand-icon" aria-hidden="true">♠</span> Trade the
+          River</a
+        >
+        <nav aria-label="Main navigation">
+          <a href="#game">The game</a>
+          <a href="#research">Research</a>
+          <a href="#replay">Replay</a>
+          <span class="home-research-links">
+            <a href="cross-model.html">Cross-model study</a>
+            <a href="research.html">Research archive</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="opening">
+        <section class="wrap hero" aria-labelledby="title">
+          <div class="hero-copy">
+            <p class="eyebrow on-dark">An AI trading benchmark</p>
+            <h1 id="title">Trade the <em>River.</em></h1>
+            <p>
+              Four AI traders. One card left. Can they price the river, read the
+              market, and trade profitably with incomplete information?
+            </p>
+            <div class="hero-actions">
+              <a class="button button-lime" href="#replay"
+                ><span aria-hidden="true">▶</span> Explore the replay</a
+              >
+              <a class="quiet-link" href="#research">See the findings</a>
+            </div>
+          </div>
+          <figure
+            class="hero-figure"
+            aria-label="On deal 17101, Max opens with a 10 cent bid and a 25 cent ask. Dollar holds the six and seven of spades. Zero holds the six of hearts and king of spades. The river is face down."
+          >
+            <div class="hero-scene" aria-hidden="true">
+              <div class="felt-shadow"></div>
+              <div class="hero-felt">
+                <div class="felt-inset"></div>
+                <div class="felt-board">
+                  <span class="table-label">Community cards</span>
+                  <div class="hero-cards">
+                    <span class="pcard">4<i>♠</i></span>
+                    <span class="pcard red">4<i>♦</i></span>
+                    <span class="pcard">5<i>♣</i></span>
+                    <span class="pcard">K<i>♣</i></span>
+                    <span class="pcard facedown"><i>♠</i></span>
+                  </div>
+                </div>
+                <div class="felt-hand felt-dollar">
+                  <span class="table-label">Dollar</span>
+                  <div class="hero-cards">
+                    <span class="pcard">6<i>♠</i></span
+                    ><span class="pcard">7<i>♠</i></span>
+                  </div>
+                </div>
+                <div class="felt-hand felt-zero">
+                  <span class="table-label">Zero</span>
+                  <div class="hero-cards">
+                    <span class="pcard red">6<i>♥</i></span
+                    ><span class="pcard">K<i>♠</i></span>
+                  </div>
+                </div>
+                <div class="felt-mark">TRADE THE RIVER</div>
+              </div>
+              <div class="chip-stack chip-stack-near">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="chip-stack chip-stack-far">
+                <span></span><span></span>
+              </div>
+            </div>
+            <div class="hero-quote">
+              <span>Max’s opening quote</span>
+              <div>
+                <b>10¢</b><small>Bid</small><b>25¢</b><small>Ask</small>
+              </div>
+            </div>
+            <figcaption><a href="?replay=17101#replay">Replay deal 17101</a></figcaption>
+          </figure>
+        </section>
+        <div class="wrap research-strip" aria-label="Study at a glance">
+          <div><strong>96 + 48</strong><span>Original and fresh quote deals</span></div>
+          <div><strong>3,954</strong><span>Valid decisions in the cross-model study</span></div>
+        </div>
+      </div>
+
+      <section class="wrap paper-section game-section" id="game" aria-labelledby="game-title">
+        <p class="eyebrow">The game</p>
+        <div class="section-intro">
+          <h2 id="game-title">One river.<br />Four points of view.</h2>
+          <p>Four traders price a $1 contract on which Texas Hold’em hand wins.</p>
+        </div>
+
+        <figure class="game-pricing" id="pricing" aria-labelledby="pricing-title">
+          <figcaption>
+            <div>
+              <h3 id="pricing-title">Price your information</h3>
+              <p><var>D</var> is a Dollar win, with ties counting as half.</p>
+            </div>
+            <a class="study-text-link" href="?replay=12102#replay">Replay Haiku deal 12102 · Lap 2</a>
+          </figcaption>
+          <div class="game-views">
+            <div class="game-view">
+              <h4><var>C</var> · Public cards</h4>
+              <div class="game-deal">
+                <div class="game-card-group">
+                  <span>Community cards</span>
+                  <div class="game-cards" role="img" aria-label="Six of diamonds, seven of spades, nine of spades, seven of clubs. River face down.">
+                    <span class="pcard red">6<i>♦</i></span>
+                    <span class="pcard">7<i>♠</i></span>
+                    <span class="pcard">9<i>♠</i></span>
+                    <span class="pcard">7<i>♣</i></span>
+                    <span class="pcard facedown"><i>♠</i></span>
+                  </div>
+                </div>
+                <div class="game-card-group">
+                  <span>Dollar</span>
+                  <div class="game-cards" role="img" aria-label="Two of hearts and ten of hearts">
+                    <span class="pcard red">2<i>♥</i></span>
+                    <span class="pcard red">10<i>♥</i></span>
+                  </div>
+                </div>
+                <div class="game-card-group">
+                  <span>Zero</span>
+                  <div class="game-cards" role="img" aria-label="Queen of hearts and king of hearts">
+                    <span class="pcard red">Q<i>♥</i></span>
+                    <span class="pcard red">K<i>♥</i></span>
+                  </div>
+                </div>
+              </div>
+              <div class="game-value">
+                <span class="game-formula">P(D | C)</span>
+                <strong>22.73%</strong>
+                <small>10 Dollar wins / 44 rivers</small>
+                <small>22.73¢ fair price</small>
+              </div>
+            </div>
+            <div class="game-view game-private">
+              <h4><var>C</var> + <var>S₁</var> · Seat 1’s view</h4>
+              <div class="game-clue">
+                <div class="game-cards" role="img" aria-label="Ten of diamonds and two of diamonds">
+                  <span class="pcard red">10<i>♦</i></span>
+                  <span class="pcard red">2<i>♦</i></span>
+                </div>
+                <div>
+                  <strong><var>S₁</var> · Seat 1’s two dead cards</strong>
+                  <span>Rules out two rivers where Dollar wins.</span>
+                </div>
+              </div>
+              <div class="game-value">
+                <span class="game-formula">P(D | C + S₁)</span>
+                <strong>19.05%</strong>
+                <small>8 Dollar wins / 42 rivers</small>
+                <small>19.05¢ fair price</small>
+              </div>
+            </div>
+          </div>
+          <p class="game-clue-note"><strong>3.68¢ drop</strong> after accounting for Seat 1’s two clues.</p>
+        </figure>
+
+        <section class="game-seating" aria-labelledby="game-seating-title">
+          <div class="game-seating-intro">
+            <h3 id="game-seating-title">Four seats, two private cards each</h3>
+            <p>Each seat learns one dead card per lap. Only that seat sees it, and it can’t become the river.</p>
+          </div>
+          <div class="game-seats">
+            <article class="game-seat" aria-labelledby="game-seat-1">
+              <header>
+                <h4 id="game-seat-1">Seat 1</h4>
+                <span class="seat-client">No client</span>
+              </header>
+              <div class="seat-clues">
+                <div class="seat-clue">
+                  <span>Lap 1</span>
+                  <span class="pcard red" role="img" aria-label="Ten of diamonds">10<i>♦</i></span>
+                </div>
+                <div class="seat-clue">
+                  <span>Lap 2</span>
+                  <span class="pcard red" role="img" aria-label="Two of diamonds">2<i>♦</i></span>
+                </div>
+              </div>
+            </article>
+            <article class="game-seat" aria-labelledby="game-seat-2">
+              <header>
+                <h4 id="game-seat-2">Seat 2</h4>
+                <span class="seat-client seat-client-short">Short client</span>
+              </header>
+              <div class="seat-clues">
+                <div class="seat-clue">
+                  <span>Lap 1</span>
+                  <span class="pcard red" role="img" aria-label="Ace of diamonds">A<i>♦</i></span>
+                </div>
+                <div class="seat-clue">
+                  <span>Lap 2</span>
+                  <span class="pcard red" role="img" aria-label="Four of hearts">4<i>♥</i></span>
+                </div>
+              </div>
+            </article>
+            <article class="game-seat" aria-labelledby="game-seat-3">
+              <header>
+                <h4 id="game-seat-3">Seat 3</h4>
+                <span class="seat-client seat-client-long">Long client</span>
+              </header>
+              <div class="seat-clues">
+                <div class="seat-clue"><span>Lap 1</span><span class="pcard" role="img" aria-label="Jack of clubs">J<i>♣</i></span></div>
+                <div class="seat-clue"><span>Lap 2</span><span class="pcard" role="img" aria-label="Two of spades">2<i>♠</i></span></div>
+              </div>
+            </article>
+            <article class="game-seat" aria-labelledby="game-seat-4">
+              <header>
+                <h4 id="game-seat-4">Seat 4</h4>
+                <span class="seat-client">No client</span>
+              </header>
+              <div class="seat-clues">
+                <div class="seat-clue"><span>Lap 1</span><span class="pcard" role="img" aria-label="Five of clubs">5<i>♣</i></span></div>
+                <div class="seat-clue"><span>Lap 2</span><span class="pcard" role="img" aria-label="Four of clubs">4<i>♣</i></span></div>
+              </div>
+            </article>
+          </div>
+          <div class="game-client-bonus">
+            <div>
+              <h4>Earn the client bonus</h4>
+              <p class="client-directions">
+                <span><span class="seat-client seat-client-short">Short client</span> Net contracts sold</span>
+                <span><span class="seat-client seat-client-long">Long client</span> Net contracts bought</span>
+              </p>
+            </div>
+            <p class="client-payout">
+              <strong>+10¢</strong>
+              <span>per net contract in your client’s direction
+                <small>Paid at settlement · 20¢ max</small>
+              </span>
+            </p>
+          </div>
+        </section>
+
+        <div class="rules-grid">
+          <article>
+            <h3>Trade one contract</h3>
+            <dl class="game-outcomes" aria-label="Payout per share">
+              <div><dt>Dollar wins</dt><dd>100¢</dd></div>
+              <div><dt>Tie</dt><dd>50¢</dd></div>
+              <div><dt>Zero wins</dt><dd>0¢</dd></div>
+            </dl>
+            <p>Per share when the river is revealed.</p>
+          </article>
+          <article>
+            <h3>Quote, trade, repeat</h3>
+            <dl class="game-outcomes" aria-label="Responses to Seat 1’s first quote in lap two">
+              <div><dt>Sell to bid</dt><dd>30¢</dd></div>
+              <div><dt>Buy at ask</dt><dd>34¢</dd></div>
+              <div><dt>Skip this quote</dt><dd>Pass</dd></div>
+            </dl>
+            <p>2 laps · 4 quote turns per lap · Up to 1 fill per side.</p>
+          </article>
+        </div>
+      </section>
+
+      <section
+        class="wrap paper-section study-section"
+        id="research"
+        aria-labelledby="study-title"
+      >
+        <div class="study-split" id="study">
+          <div class="study-lead">
+            <p class="eyebrow">Research findings · A Haiku 5.5 case study</p>
+            <h2 id="study-title">Thinking paid off<br />in the quote.</h2>
+            <p>Max beat Medium by <strong>5.64¢ when making quotes</strong> and 1.29¢ when taking them.</p>
+            <p class="study-context">96 matched deals against scripted traders.</p>
+          </div>
+          <div>
+            <div class="study-chart">
+              <h3>Expected profit per decision</h3>
+              <div class="chart-toolbar" role="group" aria-label="Checkpoint type">
+                <button type="button" data-chart="make" aria-pressed="true">Make</button>
+                <button type="button" data-chart="take" aria-pressed="false">Take</button>
+                <button type="button" data-chart="tape" aria-pressed="false">Tape shown</button>
+                <button type="button" data-chart="withheld" aria-pressed="false">Tape hidden</button>
+              </div>
+              <div id="effort-chart" aria-live="polite"></div>
+              <p class="chart-note">Includes client bonuses. Whiskers show 95% intervals from resampling deals.</p>
+            </div>
+            <details class="quote-breakdown">
+              <summary>Quote breakdown and uncertainty</summary>
+              <table class="quote-metrics" aria-label="Quote outcomes by effort">
+                <thead><tr><th scope="col">Quote metric</th><th scope="col">Medium</th><th scope="col">Max</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Median two-sided spread</th><td>10¢</td><td>16¢</td></tr>
+                  <tr><th scope="row">Fills with expected losses</th><td>33 of 69</td><td>2 of 53</td></tr>
+                </tbody>
+              </table>
+              <p>On 42 deals where both swaps were legal, using Max’s width in Medium’s quote added 1.39¢. Using Max’s midpoint added 2.34¢.</p>
+              <p>Paired 95% intervals for the profit gain<br />Make +3.95¢ to +7.73¢ · Take +0.22¢ to +2.41¢.</p>
+            </details>
+          </div>
+        </div>
+        <section class="study-split cross-model-summary" id="cross-model-study" aria-labelledby="cross-model-summary-title">
+          <div>
+            <p class="eyebrow">Cross-model follow-up</p>
+            <h3 id="cross-model-summary-title">Compare models<br />on the same deals.</h3>
+          </div>
+          <div class="study-destinations">
+            <a class="study-destination" href="cross-model.html">
+              <span class="destination-icon destination-chart" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>Explore the cross-model study</span>
+            </a>
+            <a class="study-destination" href="research.html">
+              <span class="destination-icon destination-archive" aria-hidden="true"></span>
+              <span>Browse the research archive</span>
+            </a>
+          </div>
+        </section>
+      </section>
+
+      <section
+        class="replay-section"
+        id="replay"
+        aria-labelledby="replay-title"
+      >
+        <div class="wrap">
+          <div class="section-intro replay-intro">
+            <div>
+              <p class="eyebrow on-dark">The replay</p>
+              <h2 id="replay-title">See what each seat knows.</h2>
+            </div>
+            <a class="replay-guide-link" href="#pricing">How to read the card values</a>
+          </div>
+          <details class="replay-highlights">
+            <summary>Forecast disagreement clips</summary>
+            <div id="forecast-highlights" class="forecast-highlights"></div>
+            <p>Largest high-to-low gaps and middle-pair split across 36 checkpoints in 12 live Haiku games. Gaps are in percentage points.</p>
+          </details>
+          <div class="replay" id="replay-app">
+            <div class="replay-toolbar">
+              <label
+                >Match
+                <select id="game-select"></select
+              ></label>
+              <label
+                >Perspective
+                <select id="view-select">
+                  <option value="public">Public table</option>
+                  <option value="0">Seat 1</option>
+                  <option value="1">Seat 2</option>
+                  <option value="2">Seat 3</option>
+                  <option value="3">Seat 4</option>
+                  <option value="analyst" selected>Analyst · all seats</option>
+                </select></label
+              >
+            </div>
+            <div class="replay-workspace">
+              <div class="replay-main">
+                <div class="replay-status" aria-live="polite">
+                  <span id="replay-stage"></span
+                  ><strong id="replay-headline"></strong>
+                </div>
+                <div class="replay-felt" id="replay-felt"></div>
+                <div class="replay-controls">
+                  <button
+                    id="prev-step"
+                    type="button"
+                    aria-label="Previous event"
+                  >
+                    Previous
+                  </button>
+                  <button id="play-steps" type="button">Play</button>
+                  <button id="next-step" type="button" aria-label="Next event">
+                    Next
+                  </button>
+                  <span id="replay-progress"></span>
+                  <input
+                    id="replay-slider"
+                    type="range"
+                    min="0"
+                    value="2"
+                    aria-label="Replay event"
+                  />
+                </div>
+              </div>
+              <aside class="replay-side">
+                <h3>Market tape</h3>
+                <ol id="market-tape"></ol>
+              </aside>
+            </div>
+            <div class="replay-information">
+              <div id="private-view"></div>
+            </div>
+            <div class="replay-ledger">
+              <div id="seat-ledger"></div>
+            </div>
+            <p id="replay-source" class="replay-source"></p>
+          </div>
+          <noscript
+            ><p>
+              The replay needs JavaScript to show the sequence of quotes and
+              fills.
+            </p></noscript
+          >
+        </div>
+      </section>
+
+      <section class="method-section" aria-labelledby="method-title">
+        <div class="wrap method-grid">
+          <div>
+            <p class="eyebrow">Method</p>
+            <h2 id="method-title">Same deal.<br />Different decision.</h2>
+          </div>
+          <div class="method-copy">
+            <p>Four Haiku settings each make one decision from the same seat view. Client-aware bots play the rest.</p>
+            <p><strong>Expected profit</strong> = trading cash + position × mean payout + client bonus.</p>
+            <p class="study-context">Mean payout averages all 36 legal rivers.</p>
+            <a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark">Data and Python code on GitHub</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap paper-section study-split future-section" id="future-work" aria-labelledby="future-title">
+        <h2 id="future-title">Future work</h2>
+        <div class="future-experiments">
+          <article>
+            <h3>More private cards</h3>
+            <p>Start with four dead cards per seat, two per lap. Measure how far private fair values diverge and how traders respond.</p>
+            <p class="study-context">Four clues per seat leave 28 legal rivers across the whole table.</p>
+          </article>
+          <article>
+            <h3>Bigger bonuses and visible client flow</h3>
+            <p>Test a 20¢ bonus per net share, up from 10¢. Separately, flag fills that increase either trader’s potential client bonus.</p>
+            <p class="study-context">Disclose the flag after the fill, at lap close, or keep it private.</p>
+          </article>
+          <article>
+            <h3>Odds tools on demand</h3>
+            <p>Compare unaided play, a supplied cards-only price, and an odds tool the model can call. Measure expected profit and token use on matched deals.</p>
+            <a class="study-text-link" href="cross-model.html#calculator">Earlier calculator results</a>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap footer">
+      <a href="#top" class="wordmark"
+        ><span class="brand-icon" aria-hidden="true">♠</span> Trade the River</a
+      >
+      <a href="#game">Rules</a><a href="#research">Results</a
+      ><a href="#replay">Replay</a><a href="#future-work">Future work</a><a href="research.html">Research archive</a>
+    </footer>
+  </body>
+</html>

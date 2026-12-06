@@ -15,6 +15,7 @@ project:
   resources:
     - "projects/6CardGolf/**"
     - "projects/DigDug/**"
+    - "trade-the-river/**"
     - "media/*"
     - "artifacts/**"
 
