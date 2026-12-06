@@ -10,6 +10,10 @@
   url: /articles/
   description: My blog on markets, machine learning, and probability.
   detail: "2024–present · Writing"
+- title: Trade the River
+  url: /trade-the-river/
+  description: An AI benchmark for poker pricing and trading under private information.
+  detail: "2026 · Research · LLM"
 - title: DPFM @ ICLR 2024
   url: https://openreview.net/forum?id=sfnz81T3pm
   description: "Using LLMs to recognize DeFi entities. Lead author, DPFM workshop at ICLR 2024."

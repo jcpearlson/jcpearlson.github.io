@@ -1,0 +1,178 @@
+.research-intro {
+  align-items: end;
+  display: grid;
+  gap: clamp(30px, 8vw, 120px);
+  grid-template-columns: 1fr minmax(240px, 330px);
+  padding-block: clamp(48px, 9vw, 110px);
+}
+.research-hero h1 {
+  font: 400 clamp(3.7rem, 9vw, 8.4rem)/0.87 var(--display);
+  letter-spacing: -0.035em;
+  margin-block: 23px 26px;
+}
+.research-hero #research-lede {
+  color: var(--night-muted);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  max-width: 45ch;
+}
+.research-checkpoint {
+  color: var(--accent);
+  font-size: 0.84rem;
+  margin-top: 16px;
+}
+.research-stats { margin: 0; padding: 0; }
+.research-stats div {
+  align-items: baseline;
+  border-bottom: 1px solid var(--night-line);
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding-block: 9px;
+}
+.research-stats dt { color: var(--night-muted); font-size: 0.82rem; }
+.research-stats dd { color: var(--accent); font: 400 1.8rem/1.2 var(--display); margin: 0; }
+.research-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 16px;
+}
+.research-jumps a { color: var(--green); font-size: 0.88rem; font-weight: 600; }
+.research-jumps a:hover { text-decoration: underline; }
+.research-section { padding-block: clamp(40px, 6vw, 75px); }
+.research-heading {
+  align-items: end;
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  margin-bottom: 24px;
+}
+.research-heading h2 {
+  font: 400 clamp(2.6rem, 5.5vw, 4.8rem)/0.95 var(--display);
+  letter-spacing: -0.025em;
+  margin-top: 8px;
+}
+.research-heading > p, .research-panel > p, .research-audit > p { color: var(--muted); }
+.study-design {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  padding-inline-start: 22px;
+  margin-bottom: 26px;
+  color: var(--muted);
+}
+.study-design strong { color: var(--ink); }
+.study-design li::marker { color: var(--green); font-weight: 650; }
+.research-equation {
+  border-inline-start: 3px solid var(--green);
+  background: #e8eee1;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.research-equation p + p { color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
+.research-formula { font-weight: 650; }
+.research-panel {
+  background: #fdfdf7;
+  border: 1px solid var(--line);
+  padding: clamp(14px, 3.5vw, 34px);
+}
+.research-panel h3 { font: 400 2.2rem/1.05 var(--display); margin-bottom: 12px; }
+.research-controls { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-bottom: 22px; }
+.research-controls label {
+  color: var(--muted);
+  display: grid;
+  font-size: 0.76rem;
+  font-weight: 650;
+  gap: 4px;
+}
+.research-controls select {
+  background: #f6f6ee;
+  border: 1px solid #b1bbae;
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 0.87rem;
+  min-height: 40px;
+  padding: 7px 20px 7px 8px;
+}
+.research-forest { margin-block: 12px; }
+.forest-row, .forest-axis {
+  align-items: center;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(120px, 1fr) minmax(100px, 2fr) minmax(126px, 1fr);
+}
+.forest-row { border-bottom: 1px solid #e5e8e0; min-height: 41px; }
+.forest-row:last-of-type { border: 0; }
+.forest-track { height: 41px; position: relative; }
+.forest-zero, .forest-range, .forest-dot { position: absolute; }
+.forest-zero { background: #9bac9e; height: 100%; width: 1px; }
+.forest-range { background: #398063; height: 2px; top: calc(50% - 1px); }
+.forest-dot {
+  background: #35785d;
+  border: 1px solid #fdfdf7;
+  border-radius: 50%;
+  height: 11px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 11px;
+}
+.forest-stat { font-size: 0.86rem; font-variant-numeric: tabular-nums; text-align: right; }
+.forest-stat small, .research-note { color: var(--muted); font-size: 0.73rem; }
+.forest-stat small { display: block; }
+.forest-name { font-size: 0.88rem; font-weight: 620; line-height: 1.2; }
+.forest-axis { color: var(--muted); font-size: 0.73rem; margin-bottom: 5px; }
+.forest-axis div { display: flex; grid-column: 2; justify-content: space-between; }
+.research-table { overflow-x: auto; }
+.quote-cohort { margin-bottom: 8px; }
+.research-table table { border-collapse: collapse; font-size: 0.87rem; min-width: 560px; width: 100%; }
+.research-table :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  padding: 12px 16px;
+  text-align: right;
+}
+.research-table th:first-child { text-align: left; white-space: nowrap; }
+.research-table thead th { background: #e7ece2; }
+.research-probes { background: #e8eee1; }
+.research-probe-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.research-probe-grid .forest-row, .research-probe-grid .forest-axis {
+  grid-template-columns: minmax(92px, 1fr) minmax(60px, 1fr) minmax(90px, 0.85fr);
+  gap: 8px;
+}
+.research-audit { border-block: 1px solid var(--line); padding-block: 14px; }
+.research-audit summary { cursor: pointer; font-weight: 650; }
+.research-audit > p { margin-block: 12px; }
+.research-demand { margin-top: 24px; }
+.research-demand .research-probe-grid { padding-block: 16px; }
+.research-demand h3 { font: 400 1.9rem/1.05 var(--display); margin-bottom: 8px; }
+.research-demand article > p { color: var(--muted); font-size: 0.87rem; }
+.research-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.archive-intro p { color: var(--night-muted); }
+.archive-nav { display: grid; }
+.archive-nav a {
+  color: var(--night-text);
+  border-bottom: 1px solid var(--night-line);
+  padding-block: 9px;
+}
+.archive-nav a:hover { color: var(--accent); }
+.archive-grid article > p + p { margin-top: 12px; }
+.archive-grid .archive-result {
+  color: var(--green);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+@media (max-width: 850px) {
+  .research-probe-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .research-intro, .research-heading { grid-template-columns: minmax(0, 1fr); }
+  .study-design { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .forest-row, .forest-axis {
+    gap: 8px;
+    grid-template-columns: minmax(72px, 1fr) minmax(60px, 1fr) minmax(92px, 1fr);
+  }
+  .forest-name, .forest-stat { font-size: 0.74rem; }
+  .forest-stat small { font-size: 0.66rem; }
+}

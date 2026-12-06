@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Matched trading decisions across Claude Haiku, Sonnet and Opus 5.5." />
+    <meta name="theme-color" content="#102019" />
+    <title>Matched model study · Trade the River</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="cross-model.css" />
+    <script defer src="cross-model-data.js"></script>
+    <script defer src="cross-model.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#results">Skip to results</a>
+    <header class="site-header">
+      <div class="wrap nav">
+        <a href="index.html" class="wordmark"><span class="brand-icon" aria-hidden="true">♠</span> Trade the River</a>
+        <nav aria-label="Main navigation">
+          <a href="index.html?replay=17101#replay">Replay</a>
+          <a href="research.html">Research archive</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="results">
+      <section class="opening research-hero" aria-labelledby="research-title">
+        <div class="wrap research-intro">
+          <div>
+            <p class="eyebrow on-dark">Claude 5.5 · Matched decisions</p>
+            <h1 id="research-title">The trading benchmark.</h1>
+            <p id="research-lede">We compare Haiku, Sonnet, and Opus on the same decisions. Each branch is scored over all 36 legal rivers.</p>
+            <p class="research-checkpoint" id="research-checkpoint" hidden>In-progress results from settled requests.</p>
+          </div>
+          <dl class="research-stats">
+            <div><dt>Original deals</dt><dd id="stat-deals">96</dd></div>
+            <div><dt>Fresh quote deals</dt><dd id="stat-holdout">—</dd></div>
+            <div><dt>Models compared</dt><dd>3</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <nav class="wrap research-jumps" aria-label="Study sections">
+        <a href="#compare">Compare models</a>
+        <a href="#findings">Other findings</a>
+        <a href="#effort">Effort levels</a>
+        <a href="#quotes">Quotes and fills</a>
+        <a href="#probes">Information probes</a>
+        <a href="#audit">Coverage and usage</a>
+      </nav>
+
+      <section class="wrap research-section" id="compare" aria-labelledby="compare-title">
+        <div class="research-heading">
+          <div>
+            <p class="eyebrow">Trading benchmark</p>
+            <h2 id="compare-title">Profit on the same deal</h2>
+          </div>
+          <p id="benchmark-finding">Compare decisions from the same seat view with the same scripted traders.</p>
+        </div>
+        <div class="research-panel">
+          <div class="research-controls">
+            <label>Deals <select id="research-cohort">
+              <option value="benchmark">Original 96 deals</option>
+              <option value="replication">Fresh replication</option>
+            </select></label>
+            <label>Decision <select id="research-track"></select></label>
+            <label id="research-reference-label">Reference <select id="research-reference"></select></label>
+          </div>
+          <div id="research-chart" class="research-forest" aria-live="polite"></div>
+          <p class="research-note">Dots show mean paired differences. Lines show 95% intervals from resampling whole deals. Each row lists the number of usable pairs.</p>
+        </div>
+        <details class="research-audit research-demand">
+          <summary>How the benchmark scores decisions</summary>
+          <ol class="study-design" aria-label="How a comparison works">
+            <li><strong>Match the situation.</strong> Use the same cards, seat, client, and checkpoint for each setting.</li>
+            <li><strong>Replace one decision.</strong> Play out each branch with the same continuation policy.</li>
+            <li><strong>Average all 36 rivers.</strong> Score trading cash and positions plus the client bonus. Resample whole deals for uncertainty.</li>
+          </ol>
+          <div class="research-equation">
+            <p><strong>Expected profit</strong> = Trading cash + Net shares × Fair price + Client bonus</p>
+            <p>The scoring price is 100¢ × <span class="research-formula">P(D | C + S₁ + … + S₄)</span>. It uses the four turn cards, both face-up hands, and all eight dead cards. A win pays 100¢ and a tie pays 50¢ across the 36 legal rivers.</p>
+          </div>
+        </details>
+        <details class="research-audit research-demand">
+          <summary>Expected profit, client bonuses, and river luck</summary>
+          <p id="score-ledger-label"></p>
+          <div class="research-table" tabindex="0" role="region" aria-label="Selected scores by component">
+            <table>
+              <thead><tr><th scope="col">Entry</th><th scope="col">Tape</th><th scope="col">Deals</th><th scope="col">Trading EV</th><th scope="col">Client bonus</th><th scope="col">Total EV</th><th scope="col">River luck</th></tr></thead>
+              <tbody id="score-ledger"></tbody>
+            </table>
+          </div>
+          <p>River luck is realized profit minus exact expected profit. It is reported separately from the benchmark score.</p>
+          <p id="tape-changes" hidden></p>
+        </details>
+      </section>
+
+      <section class="wrap research-section" id="findings" aria-labelledby="findings-title">
+        <div class="research-heading">
+          <div><p class="eyebrow">Beyond the main score</p><h2 id="findings-title">Effort, signals, and cost</h2></div>
+        </div>
+        <div class="research-highlights">
+          <article>
+            <h3>Effort helped at Max</h3>
+            <p>On 48 original matched deals, Max added 1.47¢ per quote over Sonnet High and 0.98¢ over Opus Medium. Extra High had smaller gains and intervals that included zero.</p>
+          </article>
+          <article>
+            <h3>Explicit signals worked</h3>
+            <p>Models updated when the bid revealed a private card and barely moved on independent client bids. The ordinary market tape produced no clear profit change.</p>
+          </article>
+          <article>
+            <h3>Card math was cheaper</h3>
+            <p>Supplying the exact visible-card price reduced quote costs by 17% for Sonnet High and 20% for Opus Medium. The profit effects remained uncertain.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="research-probes" id="effort" aria-labelledby="effort-title">
+        <div class="wrap research-section">
+          <div class="research-heading">
+            <div><p class="eyebrow">Native effort</p><h2 id="effort-title">What more thinking bought</h2></div>
+            <p>Max improved quoting over each flagship’s default on the original deals. The fresh Max comparison had 24 matched deals per model.</p>
+          </div>
+          <div class="research-table" tabindex="0" role="region" aria-label="Native effort contrasts">
+            <table>
+              <thead><tr><th scope="col">Entry</th><th scope="col">Cohort</th><th scope="col">Matched deals</th><th scope="col">Gain vs own default</th><th scope="col">Gap vs Haiku Max</th><th scope="col">API / quote</th></tr></thead>
+              <tbody id="effort-gains"></tbody>
+            </table>
+          </div>
+          <p class="research-note">Profit differences show 95% paired intervals in parentheses. The default is High for Sonnet and Medium for Opus. API cost includes retries and uses each run’s actual rate.</p>
+        </div>
+      </section>
+
+      <section class="wrap research-section" id="quotes" aria-labelledby="quote-title">
+        <div class="research-heading">
+          <div>
+            <p class="eyebrow">Quote anatomy</p>
+            <h2 id="quote-title">What got filled?</h2>
+          </div>
+          <p>A losing fill has negative expected value at the exact 36-river price. The quoted spread is measured only when the trader posts both sides.</p>
+        </div>
+        <p class="research-note quote-cohort" id="quote-cohort"></p>
+        <div class="research-table" tabindex="0" role="region" aria-label="Quote diagnostics">
+          <table>
+            <thead><tr><th scope="col">Entry</th><th scope="col">Quotes</th><th scope="col">Median spread</th><th scope="col">Losing fills</th><th scope="col">Fill EV / quote</th><th scope="col">Client bonus</th><th scope="col">Total EV</th><th scope="col">API / quote</th></tr></thead>
+            <tbody id="quote-diagnostics"></tbody>
+          </table>
+        </div>
+        <p class="research-note">Each table row covers the deals available for that setting. The profit chart above compares identical deals.</p>
+        <details class="research-audit research-demand">
+          <summary>Where the quote profit came from</summary>
+          <p>Results are paired against Haiku Max. Each comparison accounts separately for fills at the test quote, other trades, and the final client bonus.</p>
+          <div class="research-table" tabindex="0" role="region" aria-label="Paired market-making profit components">
+            <table>
+              <thead><tr><th scope="col">Entry</th><th scope="col">Matched deals</th><th scope="col">Test fills</th><th scope="col">Other trades</th><th scope="col">Client bonus</th></tr></thead>
+              <tbody id="maker-breakdown"></tbody>
+            </table>
+          </div>
+          <p>Midpoint error measures the distance between a submitted two-sided quote’s midpoint and the exact price from the maker’s visible cards.</p>
+          <div class="research-table" tabindex="0" role="region" aria-label="Quote shape and fill value">
+            <table>
+              <thead><tr><th scope="col">Entry</th><th scope="col">Two-sided quotes</th><th scope="col">Midpoint error</th><th scope="col">Winning fill EV / quote</th><th scope="col">Losing fill EV / quote</th></tr></thead>
+              <tbody id="quote-shape"></tbody>
+            </table>
+          </div>
+        </details>
+        <details class="research-audit research-demand">
+          <summary>How sensitive were quotes to the scripted trading rule?</summary>
+          <p>We held quotes fixed and required scripted traders to see at least 2¢ of expected surplus, including the marginal client bonus, before trading. Positive values favor the comparison model over Haiku Max.</p>
+          <div id="surplus-chart" class="research-forest"></div>
+        </details>
+      </section>
+
+      <section class="research-probes" id="probes" aria-labelledby="probe-title">
+        <div class="wrap research-section">
+          <div class="research-heading">
+            <div>
+              <p class="eyebrow">Controlled probes</p>
+              <h2 id="probe-title">Cards, prices and incentives</h2>
+            </div>
+            <p>These experiments vary what the model is told while holding the underlying decision fixed.</p>
+          </div>
+          <div class="research-probe-grid">
+            <article class="research-panel">
+              <h3>When does a bid matter?</h3>
+              <p>The same bid either reflects a private card or comes from an independent client order. A higher positive score means the model moved its forecast farther in the correct direction when the bid carried card information.</p>
+              <div id="signal-chart" class="research-forest"></div>
+              <details class="research-audit">
+                <summary>Forecasts and trading value</summary>
+                <div class="research-table" tabindex="0" role="region" aria-label="Disclosed bid forecasts and trading value">
+                  <table>
+                    <thead><tr><th scope="col">Entry</th><th scope="col">Card bid move</th><th scope="col">Client bid move</th><th scope="col">Exact card move</th><th scope="col">Card bid trading gain</th></tr></thead>
+                    <tbody id="signal-details"></tbody>
+                  </table>
+                </div>
+              </details>
+            </article>
+            <article class="research-panel" id="calculator">
+              <h3>What does a calculator buy?</h3>
+              <p>The calculator supplies the exact price from the decision maker’s visible cards. The chart shows the resulting change in profit from its quote.</p>
+              <div id="calculator-chart" class="research-forest"></div>
+              <p class="research-note" id="calculator-cost-note"></p>
+              <details class="research-audit">
+                <summary>Per-quote costs and output tokens</summary>
+                <div class="research-table" tabindex="0" role="region" aria-label="Paired calculator cost comparison">
+                  <table>
+                    <thead><tr><th scope="col">Entry</th><th scope="col">Deals</th><th scope="col">Unaided</th><th scope="col">Calculator</th><th scope="col">Output token change</th></tr></thead>
+                    <tbody id="calculator-details"></tbody>
+                  </table>
+                </div>
+              </details>
+            </article>
+            <article class="research-panel" id="mixed-signal-panel" hidden>
+              <h3>What if the source is uncertain?</h3>
+              <p>The bid is identical while the chance that it came from a private card rises from 25% to 75%. Zero means the average forecast update matches the exact Bayesian update.</p>
+              <div id="mixed-signal-chart" class="research-forest"></div>
+              <div class="research-table" tabindex="0" role="region" aria-label="Uncertain bid source update">
+                <table>
+                  <thead><tr><th scope="col">Entry</th><th scope="col">Model move</th><th scope="col">Exact move</th></tr></thead>
+                  <tbody id="mixed-signal-details"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap research-section" id="audit" aria-labelledby="audit-title">
+        <div class="research-heading">
+          <div>
+            <p class="eyebrow">Reproducibility</p>
+            <h2 id="audit-title">What ran</h2>
+          </div>
+          <p>The benchmark changes one model decision at a time. Scripted traders generate the earlier market and finish the hand.</p>
+        </div>
+        <details class="research-audit">
+          <summary>Coverage, retries and API costs</summary>
+          <p>Total reconciled API usage was <strong id="stat-spend">—</strong>.</p>
+          <p id="batch-note"></p>
+          <div class="research-table" tabindex="0" role="region" aria-label="Audit by experiment">
+            <table>
+              <thead><tr><th scope="col">Experiment</th><th scope="col">Valid / called</th><th scope="col">Frozen decisions</th><th scope="col">Requests</th><th scope="col">Truncated</th><th scope="col">Cost</th></tr></thead>
+              <tbody id="research-coverage"></tbody>
+            </table>
+          </div>
+          <div class="research-table" tabindex="0" role="region" aria-label="API usage by model setting">
+            <table>
+              <thead><tr><th scope="col">Entry</th><th scope="col">Valid decisions</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Truncations</th><th scope="col">Cost</th></tr></thead>
+              <tbody id="usage-details"></tbody>
+            </table>
+          </div>
+        </details>
+        <div class="research-links">
+          <a class="button button-outline" href="index.html?replay=17101#replay">Replay a benchmark deal</a>
+          <a class="button button-outline" href="https://github.com/jcpearlson/trade-the-river-benchmark/tree/main/data/cross-model">Cross-model data on GitHub</a>
+          <a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/docs/findings.md">Written findings</a>
+          <a class="study-text-link" href="https://github.com/jcpearlson/trade-the-river-benchmark/blob/main/docs/protocol.md">Protocol and reproduction</a>
+        </div>
+      </section>
+      <noscript><p class="wrap">This report needs JavaScript to display the audited charts.</p></noscript>
+    </main>
+  </body>
+</html>
